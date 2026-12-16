@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yetiştirme Aydınlatması Karşılaştırıcı (v0.1)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div class="header-text">
+        <h1>Yetiştirme Aydınlatması Karşılaştırıcı</h1>
+        <p class="subtitle">
+          İki aydınlatma teklifini verilen PPFD ve elektrik bilgileriyle günlük ışık miktarı (DLI) ve 30 günlük tahmini elektrik maliyeti açısından karşılaştırın.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-primary" id="btn-load-sample">Örnek Verileri Yükle</button>
+        <button type="button" class="btn" id="btn-clear">Temizle</button>
+      </div>
+    </header>
+
+    <section class="scenarios-grid" aria-label="Aydınlatma Senaryoları">
+      <!-- Senaryo A -->
+      <article class="card" id="card-a">
+        <div class="card-header">
+          <h2 class="card-title">Senaryo A</h2>
+          <span class="badge">Teklif A</span>
+        </div>
+
+        <form class="form-grid" data-scenario="a" novalidate>
+          <div class="field">
+            <label for="a-ppfd">Ortalama PPFD <span class="field-unit">(µmol/m²/s)</span></label>
+            <input id="a-ppfd" name="ppfd" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 200">
+            <span class="field-error" id="a-ppfd-error" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <label for="a-hours">Günlük ışık süresi <span class="field-unit">(saat, 0–24)</span></label>
+            <input id="a-hours" name="hours" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 16">
+            <span class="field-error" id="a-hours-error" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <label for="a-fixtureCount">Armatür adedi <span class="field-unit">(tam sayı)</span></label>
+            <input id="a-fixtureCount" name="fixtureCount" type="text" inputmode="numeric" autocomplete="off" placeholder="Örn. 55">
+            <span class="field-error" id="a-fixtureCount-error" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <label for="a-wattsPerFixture">Armatür başına sürücü dahil AC giriş gücü <span class="field-unit">(W)</span></label>
+            <input id="a-wattsPerFixture" name="wattsPerFixture" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 25">
+            <span class="field-error" id="a-wattsPerFixture-error" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <label for="a-tariff">Elektrik tarifesi <span class="field-unit">(₸/kWh)</span></label>
+            <input id="a-tariff" name="tariff" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 52">
+            <span class="field-error" id="a-tariff-error" aria-live="polite"></span>
+          </div>
+        </form>
+
+        <div class="scenario-alert hidden" id="a-alert" role="alert">
+          Senaryo A sonuçlarını hesaplamak için işaretli alanlardaki girişleri düzeltin.
+        </div>
+
+        <div class="results-box" aria-live="polite">
+          <h3>Senaryo A Sonuçları</h3>
+          <dl class="result-list">
+            <div class="result-row">
+              <dt>DLI</dt>
+              <dd id="a-result-dli">—</dd>
+            </div>
+            <div class="result-row">
+              <dt>Toplam giriş gücü</dt>
+              <dd id="a-result-totalKw">—</dd>
+            </div>
+            <div class="result-row">
+              <dt>Günlük tüketim</dt>
+              <dd id="a-result-dailyKwh">—</dd>
+            </div>
+            <div class="result-row is-highlight">
+              <dt>30 günlük tahmini maliyet</dt>
+              <dd id="a-result-monthlyCost">—</dd>
+            </div>
+          </dl>
+        </div>
+      </article>
+
+      <!-- Senaryo B -->
+      <article class="card" id="card-b">
+        <div class="card-header">
+          <h2 class="card-title">Senaryo B</h2>
+          <span class="badge">Teklif B</span>
+        </div>
+
+        <form class="form-grid" data-scenario="b" novalidate>
+          <div class="field">
+            <label for="b-ppfd">Ortalama PPFD <span class="field-unit">(µmol/m²/s)</span></label>
+            <input id="b-ppfd" name="ppfd" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 220">
+            <span class="field-error" id="b-ppfd-error" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <label for="b-hours">Günlük ışık süresi <span class="field-unit">(saat, 0–24)</span></label>
+            <input id="b-hours" name="hours" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 16">
+            <span class="field-error" id="b-hours-error" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <label for="b-fixtureCount">Armatür adedi <span class="field-unit">(tam sayı)</span></label>
+            <input id="b-fixtureCount" name="fixtureCount" type="text" inputmode="numeric" autocomplete="off" placeholder="Örn. 48">
+            <span class="field-error" id="b-fixtureCount-error" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <label for="b-wattsPerFixture">Armatür başına sürücü dahil AC giriş gücü <span class="field-unit">(W)</span></label>
+            <input id="b-wattsPerFixture" name="wattsPerFixture" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 26">
+            <span class="field-error" id="b-wattsPerFixture-error" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <label for="b-tariff">Elektrik tarifesi <span class="field-unit">(₸/kWh)</span></label>
+            <input id="b-tariff" name="tariff" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 52">
+            <span class="field-error" id="b-tariff-error" aria-live="polite"></span>
+          </div>
+        </form>
+
+        <div class="scenario-alert hidden" id="b-alert" role="alert">
+          Senaryo B sonuçlarını hesaplamak için işaretli alanlardaki girişleri düzeltin.
+        </div>
+
+        <div class="results-box" aria-live="polite">
+          <h3>Senaryo B Sonuçları</h3>
+          <dl class="result-list">
+            <div class="result-row">
+              <dt>DLI</dt>
+              <dd id="b-result-dli">—</dd>
+            </div>
+            <div class="result-row">
+              <dt>Toplam giriş gücü</dt>
+              <dd id="b-result-totalKw">—</dd>
+            </div>
+            <div class="result-row">
+              <dt>Günlük tüketim</dt>
+              <dd id="b-result-dailyKwh">—</dd>
+            </div>
+            <div class="result-row is-highlight">
+              <dt>30 günlük tahmini maliyet</dt>
+              <dd id="b-result-monthlyCost">—</dd>
+            </div>
+          </dl>
+        </div>
+      </article>
+    </section>
+
+    <section class="card comparison-card" aria-label="A ve B Karşılaştırması" aria-live="polite">
+      <div class="card-header">
+        <h2 class="card-title">Karşılaştırma (B − A)</h2>
+        <span class="badge">Fark Özeti</span>
+      </div>
+
+      <div id="comparison-unavailable" class="banner banner-muted hidden">
+        Karşılaştırma yapabilmek için hem Senaryo A hem de Senaryo B alanlarını geçerli değerlerle doldurun.
+      </div>
+
+      <div id="comparison-content">
+        <div class="comparison-grid">
+          <div class="metric-tile">
+            <div class="metric-label">DLI farkı (B − A)</div>
+            <div class="metric-value" id="cmp-dli-diff">—</div>
+            <div class="metric-note" id="cmp-dli-note"></div>
+          </div>
+
+          <div class="metric-tile">
+            <div class="metric-label">Günlük tüketim farkı (B − A)</div>
+            <div class="metric-value" id="cmp-kwh-diff">—</div>
+            <div class="metric-note" id="cmp-kwh-note"></div>
+          </div>
+
+          <div class="metric-tile">
+            <div class="metric-label">30 günlük maliyet farkı (B − A)</div>
+            <div class="metric-value" id="cmp-cost-diff">—</div>
+            <div class="metric-note" id="cmp-cost-note"></div>
+          </div>
+        </div>
+
+        <div id="cmp-dli-banner" class="banner banner-info" role="status"></div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <p>
+        <strong>Not:</strong> Hesaplanan elektrik tüketimi ve 30 günlük maliyet değerleri saha ölçümü değil, girilen nominal değerlere dayalı tahmindir.
+      </p>
+      <p>
+        PPFD değeri elektrik gücünden (W) tahmin edilmez; her teklif için verilen veya ölçülen ortalama PPFD doğrudan girilmelidir. Ara hesaplamalar yuvarlanmadan yapılır, yalnızca ekrandaki sonuçlar yuvarlanır.
+      </p>
+    </footer>
+  </main>
+
+  <script src="calculator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
