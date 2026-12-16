@@ -3,21 +3,44 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Yetiştirme Aydınlatması Karşılaştırıcı (v0.1)</title>
+  <title>Grow Light Calculator v0.2</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <main class="page">
+    <div class="topbar">
+      <span class="version-pill">Grow Light Calculator · v0.2</span>
+      <div class="prefs-group">
+        <div class="seg-control" role="group" aria-label="Language">
+          <button type="button" class="seg-btn is-active" id="btn-lang-tr" data-lang="tr">TR</button>
+          <button type="button" class="seg-btn" id="btn-lang-en" data-lang="en">EN</button>
+        </div>
+
+        <select id="select-currency" class="select-control" aria-label="Para birimi">
+          <option value="KZT">₸ (Tenge)</option>
+          <option value="TRY">₺ (TL)</option>
+          <option value="USD">$ (USD)</option>
+          <option value="EUR">€ (EUR)</option>
+        </select>
+
+        <button type="button" class="icon-btn" id="btn-theme" aria-label="Tema değiştir">Koyu Tema</button>
+      </div>
+    </div>
+
     <header class="header">
       <div class="header-text">
-        <h1>Yetiştirme Aydınlatması Karşılaştırıcı</h1>
-        <p class="subtitle">
+        <h1 id="txt-title">Yetiştirme Aydınlatması Karşılaştırıcı</h1>
+        <p class="subtitle" id="txt-subtitle">
           İki aydınlatma teklifini verilen PPFD ve elektrik bilgileriyle günlük ışık miktarı (DLI) ve 30 günlük tahmini elektrik maliyeti açısından karşılaştırın.
         </p>
       </div>
       <div class="header-actions">
         <button type="button" class="btn btn-primary" id="btn-load-sample">Örnek Verileri Yükle</button>
+        <button type="button" class="btn" id="btn-copy-ab">A → B Kopyala</button>
+        <button type="button" class="btn" id="btn-share">Bağlantıyı Kopyala</button>
+        <button type="button" class="btn" id="btn-print">Yazdır / PDF</button>
         <button type="button" class="btn" id="btn-clear">Temizle</button>
+        <span class="copy-feedback hidden" id="share-feedback" role="status"></span>
       </div>
     </header>
 
@@ -25,38 +48,38 @@
       <!-- Senaryo A -->
       <article class="card" id="card-a">
         <div class="card-header">
-          <h2 class="card-title">Senaryo A</h2>
-          <span class="badge">Teklif A</span>
+          <h2 class="card-title" id="txt-card-a">Senaryo A</h2>
+          <span class="badge" id="txt-badge-a">Teklif A</span>
         </div>
 
         <form class="form-grid" data-scenario="a" novalidate>
           <div class="field">
-            <label for="a-ppfd">Ortalama PPFD <span class="field-unit">(µmol/m²/s)</span></label>
-            <input id="a-ppfd" name="ppfd" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 200">
+            <label for="a-ppfd"><span data-i18n="lblPpfd">Ortalama PPFD</span> <span class="field-unit">(µmol/m²/s)</span></label>
+            <input id="a-ppfd" name="ppfd" type="text" inputmode="decimal" autocomplete="off" placeholder="200">
             <span class="field-error" id="a-ppfd-error" aria-live="polite"></span>
           </div>
 
           <div class="field">
-            <label for="a-hours">Günlük ışık süresi <span class="field-unit">(saat, 0–24)</span></label>
-            <input id="a-hours" name="hours" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 16">
+            <label for="a-hours"><span data-i18n="lblHours">Günlük ışık süresi</span> <span class="field-unit" data-i18n="unitHours">(saat, 0–24)</span></label>
+            <input id="a-hours" name="hours" type="text" inputmode="decimal" autocomplete="off" placeholder="16">
             <span class="field-error" id="a-hours-error" aria-live="polite"></span>
           </div>
 
           <div class="field">
-            <label for="a-fixtureCount">Armatür adedi <span class="field-unit">(tam sayı)</span></label>
-            <input id="a-fixtureCount" name="fixtureCount" type="text" inputmode="numeric" autocomplete="off" placeholder="Örn. 55">
+            <label for="a-fixtureCount"><span data-i18n="lblFixtures">Armatür adedi</span> <span class="field-unit" data-i18n="unitFixtures">(tam sayı)</span></label>
+            <input id="a-fixtureCount" name="fixtureCount" type="text" inputmode="numeric" autocomplete="off" placeholder="55">
             <span class="field-error" id="a-fixtureCount-error" aria-live="polite"></span>
           </div>
 
           <div class="field">
-            <label for="a-wattsPerFixture">Armatür başına sürücü dahil AC giriş gücü <span class="field-unit">(W)</span></label>
-            <input id="a-wattsPerFixture" name="wattsPerFixture" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 25">
+            <label for="a-wattsPerFixture"><span data-i18n="lblWatts">Armatür başına sürücü dahil AC giriş gücü</span> <span class="field-unit">(W)</span></label>
+            <input id="a-wattsPerFixture" name="wattsPerFixture" type="text" inputmode="decimal" autocomplete="off" placeholder="25">
             <span class="field-error" id="a-wattsPerFixture-error" aria-live="polite"></span>
           </div>
 
           <div class="field">
-            <label for="a-tariff">Elektrik tarifesi <span class="field-unit">(₸/kWh)</span></label>
-            <input id="a-tariff" name="tariff" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 52">
+            <label for="a-tariff"><span data-i18n="lblTariff">Elektrik tarifesi</span> <span class="field-unit" data-currency-unit>(₸/kWh)</span></label>
+            <input id="a-tariff" name="tariff" type="text" inputmode="decimal" autocomplete="off" placeholder="52">
             <span class="field-error" id="a-tariff-error" aria-live="polite"></span>
           </div>
         </form>
@@ -66,23 +89,27 @@
         </div>
 
         <div class="results-box" aria-live="polite">
-          <h3>Senaryo A Sonuçları</h3>
+          <h3 id="txt-results-a">Senaryo A Sonuçları</h3>
           <dl class="result-list">
             <div class="result-row">
               <dt>DLI</dt>
               <dd id="a-result-dli">—</dd>
             </div>
             <div class="result-row">
-              <dt>Toplam giriş gücü</dt>
+              <dt data-i18n="resTotalKw">Toplam giriş gücü</dt>
               <dd id="a-result-totalKw">—</dd>
             </div>
             <div class="result-row">
-              <dt>Günlük tüketim</dt>
+              <dt data-i18n="resDailyKwh">Günlük tüketim</dt>
               <dd id="a-result-dailyKwh">—</dd>
             </div>
             <div class="result-row is-highlight">
-              <dt>30 günlük tahmini maliyet</dt>
+              <dt data-i18n="resMonthlyCost">30 günlük tahmini maliyet</dt>
               <dd id="a-result-monthlyCost">—</dd>
+            </div>
+            <div class="result-row is-subtle">
+              <dt data-i18n="resYearlyCost">365 günlük tahmini maliyet</dt>
+              <dd id="a-result-yearlyCost">—</dd>
             </div>
           </dl>
         </div>
@@ -91,38 +118,38 @@
       <!-- Senaryo B -->
       <article class="card" id="card-b">
         <div class="card-header">
-          <h2 class="card-title">Senaryo B</h2>
-          <span class="badge">Teklif B</span>
+          <h2 class="card-title" id="txt-card-b">Senaryo B</h2>
+          <span class="badge badge-b" id="txt-badge-b">Teklif B</span>
         </div>
 
         <form class="form-grid" data-scenario="b" novalidate>
           <div class="field">
-            <label for="b-ppfd">Ortalama PPFD <span class="field-unit">(µmol/m²/s)</span></label>
-            <input id="b-ppfd" name="ppfd" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 220">
+            <label for="b-ppfd"><span data-i18n="lblPpfd">Ortalama PPFD</span> <span class="field-unit">(µmol/m²/s)</span></label>
+            <input id="b-ppfd" name="ppfd" type="text" inputmode="decimal" autocomplete="off" placeholder="180">
             <span class="field-error" id="b-ppfd-error" aria-live="polite"></span>
           </div>
 
           <div class="field">
-            <label for="b-hours">Günlük ışık süresi <span class="field-unit">(saat, 0–24)</span></label>
-            <input id="b-hours" name="hours" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 16">
+            <label for="b-hours"><span data-i18n="lblHours">Günlük ışık süresi</span> <span class="field-unit" data-i18n="unitHours">(saat, 0–24)</span></label>
+            <input id="b-hours" name="hours" type="text" inputmode="decimal" autocomplete="off" placeholder="16">
             <span class="field-error" id="b-hours-error" aria-live="polite"></span>
           </div>
 
           <div class="field">
-            <label for="b-fixtureCount">Armatür adedi <span class="field-unit">(tam sayı)</span></label>
-            <input id="b-fixtureCount" name="fixtureCount" type="text" inputmode="numeric" autocomplete="off" placeholder="Örn. 48">
+            <label for="b-fixtureCount"><span data-i18n="lblFixtures">Armatür adedi</span> <span class="field-unit" data-i18n="unitFixtures">(tam sayı)</span></label>
+            <input id="b-fixtureCount" name="fixtureCount" type="text" inputmode="numeric" autocomplete="off" placeholder="48">
             <span class="field-error" id="b-fixtureCount-error" aria-live="polite"></span>
           </div>
 
           <div class="field">
-            <label for="b-wattsPerFixture">Armatür başına sürücü dahil AC giriş gücü <span class="field-unit">(W)</span></label>
-            <input id="b-wattsPerFixture" name="wattsPerFixture" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 26">
+            <label for="b-wattsPerFixture"><span data-i18n="lblWatts">Armatür başına sürücü dahil AC giriş gücü</span> <span class="field-unit">(W)</span></label>
+            <input id="b-wattsPerFixture" name="wattsPerFixture" type="text" inputmode="decimal" autocomplete="off" placeholder="24">
             <span class="field-error" id="b-wattsPerFixture-error" aria-live="polite"></span>
           </div>
 
           <div class="field">
-            <label for="b-tariff">Elektrik tarifesi <span class="field-unit">(₸/kWh)</span></label>
-            <input id="b-tariff" name="tariff" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 52">
+            <label for="b-tariff"><span data-i18n="lblTariff">Elektrik tarifesi</span> <span class="field-unit" data-currency-unit>(₸/kWh)</span></label>
+            <input id="b-tariff" name="tariff" type="text" inputmode="decimal" autocomplete="off" placeholder="52">
             <span class="field-error" id="b-tariff-error" aria-live="polite"></span>
           </div>
         </form>
@@ -132,23 +159,27 @@
         </div>
 
         <div class="results-box" aria-live="polite">
-          <h3>Senaryo B Sonuçları</h3>
+          <h3 id="txt-results-b">Senaryo B Sonuçları</h3>
           <dl class="result-list">
             <div class="result-row">
               <dt>DLI</dt>
               <dd id="b-result-dli">—</dd>
             </div>
             <div class="result-row">
-              <dt>Toplam giriş gücü</dt>
+              <dt data-i18n="resTotalKw">Toplam giriş gücü</dt>
               <dd id="b-result-totalKw">—</dd>
             </div>
             <div class="result-row">
-              <dt>Günlük tüketim</dt>
+              <dt data-i18n="resDailyKwh">Günlük tüketim</dt>
               <dd id="b-result-dailyKwh">—</dd>
             </div>
             <div class="result-row is-highlight">
-              <dt>30 günlük tahmini maliyet</dt>
+              <dt data-i18n="resMonthlyCost">30 günlük tahmini maliyet</dt>
               <dd id="b-result-monthlyCost">—</dd>
+            </div>
+            <div class="result-row is-subtle">
+              <dt data-i18n="resYearlyCost">365 günlük tahmini maliyet</dt>
+              <dd id="b-result-yearlyCost">—</dd>
             </div>
           </dl>
         </div>
@@ -157,8 +188,8 @@
 
     <section class="card comparison-card" aria-label="A ve B Karşılaştırması" aria-live="polite">
       <div class="card-header">
-        <h2 class="card-title">Karşılaştırma (B − A)</h2>
-        <span class="badge">Fark Özeti</span>
+        <h2 class="card-title" id="txt-cmp-title">Karşılaştırma (B − A)</h2>
+        <span class="badge" id="txt-cmp-badge">Fark Özeti</span>
       </div>
 
       <div id="comparison-unavailable" class="banner banner-muted hidden">
@@ -168,21 +199,65 @@
       <div id="comparison-content">
         <div class="comparison-grid">
           <div class="metric-tile">
-            <div class="metric-label">DLI farkı (B − A)</div>
+            <div class="metric-label" id="txt-cmp-dli-lbl">DLI farkı (B − A)</div>
             <div class="metric-value" id="cmp-dli-diff">—</div>
             <div class="metric-note" id="cmp-dli-note"></div>
           </div>
 
           <div class="metric-tile">
-            <div class="metric-label">Günlük tüketim farkı (B − A)</div>
+            <div class="metric-label" id="txt-cmp-kwh-lbl">Günlük tüketim farkı (B − A)</div>
             <div class="metric-value" id="cmp-kwh-diff">—</div>
             <div class="metric-note" id="cmp-kwh-note"></div>
           </div>
 
           <div class="metric-tile">
-            <div class="metric-label">30 günlük maliyet farkı (B − A)</div>
+            <div class="metric-label" id="txt-cmp-cost-lbl">30 günlük maliyet farkı (B − A)</div>
             <div class="metric-value" id="cmp-cost-diff">—</div>
             <div class="metric-note" id="cmp-cost-note"></div>
+          </div>
+
+          <div class="metric-tile">
+            <div class="metric-label" id="txt-cmp-year-lbl">365 günlük maliyet farkı (B − A)</div>
+            <div class="metric-value" id="cmp-year-diff">—</div>
+            <div class="metric-note" id="cmp-year-note"></div>
+          </div>
+        </div>
+
+        <div class="bars-grid">
+          <div class="bar-card">
+            <div class="bar-card-title" id="txt-bar-dli-title">DLI Karşılaştırması</div>
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span>A</span>
+                <span id="bar-dli-a-val">—</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill bar-fill-a" id="bar-dli-a"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span>B</span>
+                <span id="bar-dli-b-val">—</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill bar-fill-b" id="bar-dli-b"></div></div>
+            </div>
+          </div>
+
+          <div class="bar-card">
+            <div class="bar-card-title" id="txt-bar-cost-title">30 Günlük Tahmini Maliyet</div>
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span>A</span>
+                <span id="bar-cost-a-val">—</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill bar-fill-a" id="bar-cost-a"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span>B</span>
+                <span id="bar-cost-b-val">—</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill bar-fill-b" id="bar-cost-b"></div></div>
+            </div>
           </div>
         </div>
 
@@ -190,11 +265,35 @@
       </div>
     </section>
 
-    <footer class="footer-note">
-      <p>
-        <strong>Not:</strong> Hesaplanan elektrik tüketimi ve 30 günlük maliyet değerleri saha ölçümü değil, girilen nominal değerlere dayalı tahmindir.
+    <section class="card reference-card" aria-label="Genel DLI Referans Aralıkları">
+      <div class="card-header">
+        <h2 class="card-title" id="txt-ref-title">Genel DLI Referans Aralıkları</h2>
+        <span class="badge" id="txt-ref-badge">Bilgi Amaçlı</span>
+      </div>
+      <div class="ref-grid">
+        <div class="ref-item">
+          <div class="ref-name" id="txt-ref-1">Fide / Çelikleme</div>
+          <div class="ref-range">6 – 12 mol/m²/gün</div>
+        </div>
+        <div class="ref-item">
+          <div class="ref-name" id="txt-ref-2">Yapraklı Yeşillikler / Otlar</div>
+          <div class="ref-range">12 – 17 mol/m²/gün</div>
+        </div>
+        <div class="ref-item">
+          <div class="ref-name" id="txt-ref-3">Meyveli Bitkiler</div>
+          <div class="ref-range">20 – 30+ mol/m²/gün</div>
+        </div>
+      </div>
+      <p class="ref-note" id="txt-ref-note">
+        Bu aralıklar genel literatür referansıdır; hedef DLI çeşide, büyüme evresine ve iklim koşullarına göre değişir.
       </p>
-      <p>
+    </section>
+
+    <footer class="footer-note">
+      <p id="txt-footer-1">
+        <strong>Not:</strong> Hesaplanan elektrik tüketimi ve maliyet değerleri saha ölçümü değil, girilen nominal değerlere dayalı tahmindir.
+      </p>
+      <p id="txt-footer-2">
         PPFD değeri elektrik gücünden (W) tahmin edilmez; her teklif için verilen veya ölçülen ortalama PPFD doğrudan girilmelidir. Ara hesaplamalar yuvarlanmadan yapılır, yalnızca ekrandaki sonuçlar yuvarlanır.
       </p>
     </footer>

@@ -1,22 +1,35 @@
-# Grow Light Calculator v0.1
+# Grow Light Calculator
 
-İki yetiştirme aydınlatması teklifini (Senaryo A ve Senaryo B), verilen ortalama PPFD ve elektrik bilgileriyle günlük ışık miktarı (DLI) ve 30 günlük elektrik maliyeti açısından karşılaştıran bağımsız web aracıdır.
+[![Tests](https://github.com/firatkocadag-hue/grow-light-calculator/actions/workflows/ci.yml/badge.svg)](https://github.com/firatkocadag-hue/grow-light-calculator/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-## Nasıl Açılır?
+İki yetiştirme aydınlatması teklifini (Senaryo A ve Senaryo B), verilen ortalama PPFD ve elektrik bilgileriyle günlük ışık miktarı (**DLI**), günlük elektrik tüketimi ve **30 / 365 günlük tahmini elektrik maliyeti** açısından karşılaştıran, sıfır bağımlılıklı açık kaynak web aracıdır.
 
-Herhangi bir kurulum, sunucu veya internet bağlantısı gerekmez:
+> **English summary:** A zero-dependency, offline-first web tool for comparing two grow-light quotes by Daily Light Integral (DLI) and estimated 30-day / 365-day electricity cost using given PPFD and AC input power specs. Never estimates PPFD from wattage, and explicitly warns when DLI values differ.
 
-1. Projeyi indirin (ZIP olarak veya `git clone` ile) ve `index.html` dosyasını tarayıcınızda açın.
-2. Sayfa açıldığında sentetik örnek veriler otomatik olarak yüklenir. Dilerseniz alanları doğrudan düzenleyebilir, **Örnek Verileri Yükle** veya **Temizle** düğmelerini kullanabilirsiniz.
+**Canlı Demo (Live Demo):** https://firatkocadag-hue.github.io/grow-light-calculator/
 
-## Dosyalar
+## Özellikler (v0.2)
 
-- `index.html`: Türkçe, sade ve mobil uyumlu arayüz
-- `styles.css`: Arayüz stilleri
-- `calculator.js`: Giriş doğrulama, hesaplama ve biçimlendirme mantığı
-- `app.js`: Arayüz etkileşimi ve canlı karşılaştırma
-- `README.md`: Kullanım ve formül dokümantasyonu
-- `tests.js`: Hesaplama ve doğrulama testleri (`node tests.js`)
+- **Tamamen bağımsız:** Kurulum, sunucu veya harici kütüphane gerekmez; `index.html` doğrudan tarayıcıda açılır.
+- **Canlı A/B karşılaştırma:** DLI, toplam AC giriş gücü (kW), günlük tüketim (kWh), 30 günlük ve 365 günlük tahmini maliyet farkları + görsel karşılaştırma çubukları.
+- **Dürüst DLI uyarısı ve Eşdeğer DLI referansı:** İki teklifin DLI değerleri farklıysa düşük maliyeti eşdeğer aydınlatmada tasarruf gibi sunmaz; bunun yerine Senaryo B'nin aynı DLI için günde kaç saat çalışması gerektiğini (ve 24 saat sınırını aşıp aşmadığını) ayrıca gösterir.
+- **TR / EN dil desteği, para birimi seçimi (`₸`, `₺`, `$`, `€`) ve Açık / Koyu tema.**
+- **Paylaşılabilir bağlantı, `A → B` kopyalama ve Yazdır / PDF görünümü.**
+
+## Nasıl Kullanılır?
+
+1. [Canlı demoyu](https://firatkocadag-hue.github.io/grow-light-calculator/) açın **veya** projeyi indirin (ZIP / `git clone`) ve `index.html` dosyasını tarayıcınızda açın.
+2. Sayfa açıldığında sentetik örnek veriler otomatik olarak yüklenir. Alanları doğrudan düzenleyebilir, **Örnek Verileri Yükle**, **A → B Kopyala**, **Bağlantıyı Kopyala**, **Yazdır / PDF** veya **Temizle** düğmelerini kullanabilirsiniz.
+
+## Dosya Yapısı
+
+- `index.html`: Mobil uyumlu, erişilebilir A/B karşılaştırma arayüzü
+- `styles.css`: Açık/koyu tema, karşılaştırma çubukları ve yazdırma (`@media print`) stilleri
+- `calculator.js`: Giriş doğrulama, yuvarlamasız hesaplamalar, eşdeğer DLI projeksiyonu ve URL durum yönetimi
+- `app.js`: Arayüz etkileşimi, TR/EN yerelleştirme ve canlı karşılaştırma
+- `tests.js`: Birim ve DOM entegrasyon testleri (`node tests.js`)
+- `.github/workflows/ci.yml`: Otomatik test iş akışı (GitHub Actions)
 - `LICENSE`: MIT açık kaynak lisansı
 
 ## Kullanılan Formüller
@@ -26,13 +39,12 @@ Ara hesaplamalarda yuvarlama yapılmaz; sonuçlar yalnızca ekranda gösterilirk
 - **DLI (mol/m²/gün)** = `PPFD × saat × 3.600 / 1.000.000`
 - **Toplam giriş gücü (kW)** = `armatür adedi × armatür başına AC güç (W) / 1.000`
 - **Günlük tüketim (kWh)** = `toplam giriş gücü (kW) × saat`
-- **30 günlük maliyet (₸)** = `günlük tüketim (kWh) × 30 × elektrik tarifesi (₸/kWh)`
-- **Karşılaştırma farkları (B − A)**:
-  - `DLI farkı = DLI_B − DLI_A`
-  - `Günlük tüketim farkı = Günlük_kWh_B − Günlük_kWh_A`
-  - `30 günlük maliyet farkı = Maliyet_30g_B − Maliyet_30g_A`
+- **30 günlük maliyet** = `günlük tüketim (kWh) × 30 × elektrik tarifesi`
+- **365 günlük maliyet** = `günlük tüketim (kWh) × 365 × elektrik tarifesi`
+- **Karşılaştırma farkları (B − A):** `DLI_B − DLI_A`, `Günlük_kWh_B − Günlük_kWh_A`, `Maliyet_B − Maliyet_A`
+- **Eşdeğer DLI için gereken süre (Senaryo B):** `(DLI_A × 1.000.000) / (PPFD_B × 3.600)` (24 saati aşarsa uygulanamaz olarak belirtilir)
 
-### Örnek Hesap
+### Örnek Doğrulama
 
 `200` µmol/m²/s PPFD, `16` saat, `55` armatür, armatür başına `25` W ve `52` ₸/kWh girişleriyle:
 
@@ -40,13 +52,22 @@ Ara hesaplamalarda yuvarlama yapılmaz; sonuçlar yalnızca ekranda gösterilirk
 - **Toplam giriş gücü:** `1,375 kW`
 - **Günlük tüketim:** `22 kWh/gün`
 - **30 günlük maliyet:** `34.320 ₸/30 gün`
+- **365 günlük maliyet:** `417.560 ₸/yıl`
+
+## Testleri Çalıştırma
+
+Node.js (v18+) ile harici paket kurmadan çalıştırabilirsiniz:
+
+```bash
+node tests.js
+```
 
 ## Önemli Notlar ve Sınırlamalar
 
-- **Ölçüm değil tahmindir:** Hesaplanan elektrik tüketimi ve 30 günlük maliyet değerleri saha ölçümü değil; girilen nominal güç, çalışma süresi ve birim tarife üzerinden yapılan tahmindir. Gerçek fatura; şebeke gerilimi, güç faktörü, sürücü kayıpları, dimleme, tarife kademeleri ve vergilere göre değişebilir.
+- **Ölçüm değil tahmindir:** Hesaplanan elektrik tüketimi ve maliyet değerleri saha ölçümü değil; girilen nominal güç, çalışma süresi ve birim tarife üzerinden yapılan tahmindir. Gerçek fatura; şebeke gerilimi, güç faktörü, sürücü kayıpları, dimleme, tarife kademeleri ve vergilere göre değişebilir.
 - **PPFD watt'tan tahmin edilmez:** Araç, armatür elektrik gücünden PPFD üretmez; her teklif için verilen veya ölçülen ortalama PPFD değerinin doğrudan girilmesini bekler.
 - **DLI farkı uyarısı:** Senaryo A ve Senaryo B'nin DLI değerleri farklıysa araç bunu açıkça belirtir ve daha düşük elektrik maliyetini eşdeğer aydınlatmada tasarruf olarak sunmaz.
 
-## Lisans
+## Katkı ve Lisans
 
-Bu proje [MIT Lisansı](LICENSE) ile lisanslanmıştır.
+Katkı kuralları için [CONTRIBUTING.md](CONTRIBUTING.md), sürüm geçmişi için [CHANGELOG.md](CHANGELOG.md) dosyalarına bakabilirsiniz. Bu proje [MIT Lisansı](LICENSE) ile lisanslanmıştır.
