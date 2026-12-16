@@ -6,7 +6,7 @@
 
 Herhangi bir kurulum, sunucu veya internet bağlantısı gerekmez:
 
-1. `C:\Projects\grow-light-calculator\index.html` dosyasına çift tıklayın (veya güncel bir web tarayıcısına sürükleyip bırakın).
+1. Projeyi indirin (ZIP olarak veya `git clone` ile) ve `index.html` dosyasını tarayıcınızda açın.
 2. Sayfa açıldığında sentetik örnek veriler otomatik olarak yüklenir. Dilerseniz alanları doğrudan düzenleyebilir, **Örnek Verileri Yükle** veya **Temizle** düğmelerini kullanabilirsiniz.
 
 ## Dosyalar
@@ -16,6 +16,8 @@ Herhangi bir kurulum, sunucu veya internet bağlantısı gerekmez:
 - `calculator.js`: Giriş doğrulama, hesaplama ve biçimlendirme mantığı
 - `app.js`: Arayüz etkileşimi ve canlı karşılaştırma
 - `README.md`: Kullanım ve formül dokümantasyonu
+- `tests.js`: Hesaplama ve doğrulama testleri (`node tests.js`)
+- `LICENSE`: MIT açık kaynak lisansı
 
 ## Kullanılan Formüller
 
@@ -44,3 +46,7 @@ Ara hesaplamalarda yuvarlama yapılmaz; sonuçlar yalnızca ekranda gösterilirk
 - **Ölçüm değil tahmindir:** Hesaplanan elektrik tüketimi ve 30 günlük maliyet değerleri saha ölçümü değil; girilen nominal güç, çalışma süresi ve birim tarife üzerinden yapılan tahmindir. Gerçek fatura; şebeke gerilimi, güç faktörü, sürücü kayıpları, dimleme, tarife kademeleri ve vergilere göre değişebilir.
 - **PPFD watt'tan tahmin edilmez:** Araç, armatür elektrik gücünden PPFD üretmez; her teklif için verilen veya ölçülen ortalama PPFD değerinin doğrudan girilmesini bekler.
 - **DLI farkı uyarısı:** Senaryo A ve Senaryo B'nin DLI değerleri farklıysa araç bunu açıkça belirtir ve daha düşük elektrik maliyetini eşdeğer aydınlatmada tasarruf olarak sunmaz.
+
+## Lisans
+
+Bu proje [MIT Lisansı](LICENSE) ile lisanslanmıştır.
