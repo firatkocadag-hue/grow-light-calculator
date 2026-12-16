@@ -2,7 +2,7 @@
   'use strict';
 
   var calc = window.GrowLightCalculator;
-  var FIELDS = ['ppfd', 'hours', 'fixtureCount', 'wattsPerFixture', 'tariff'];
+  var FIELDS = ['ppfd', 'hours', 'fixtureCount', 'wattsPerFixture', 'tariff', 'unitPrice'];
 
   var SAMPLE_DATA = {
     a: {
@@ -10,14 +10,16 @@
       hours: '16',
       fixtureCount: '55',
       wattsPerFixture: '25',
-      tariff: '52'
+      tariff: '52',
+      unitPrice: ''
     },
     b: {
       ppfd: '180',
       hours: '16',
       fixtureCount: '48',
       wattsPerFixture: '24',
-      tariff: '52'
+      tariff: '52',
+      unitPrice: ''
     }
   };
 
@@ -27,12 +29,16 @@
       subtitle:
         'İki aydınlatma teklifini verilen PPFD ve elektrik bilgileriyle günlük ışık miktarı (DLI) ve 30 günlük tahmini elektrik maliyeti açısından karşılaştırın.',
       btnLoadSample: 'Örnek Verileri Yükle',
+      btnSwapAB: 'A ↔ B Değiştir',
       btnCopyAB: 'A → B Kopyala',
+      btnExportCsv: 'CSV İndir',
       btnShare: 'Bağlantıyı Kopyala',
       btnPrint: 'Yazdır / PDF',
       btnClear: 'Temizle',
       copied: 'Bağlantı kopyalandı',
       copyFailed: 'Bağlantı oluşturuldu',
+      csvExported: 'CSV indirildi',
+      csvInvalid: 'CSV için her iki senaryo geçerli olmalıdır',
       themeDark: 'Koyu Tema',
       themeLight: 'Açık Tema',
       cardA: 'Senaryo A',
@@ -48,10 +54,13 @@
       unitFixtures: '(tam sayı)',
       lblWatts: 'Armatür başına sürücü dahil AC giriş gücü',
       lblTariff: 'Elektrik tarifesi',
+      lblUnitPrice: 'Armatür birim fiyatı',
+      optionalWord: 'opsiyonel',
       resTotalKw: 'Toplam giriş gücü',
       resDailyKwh: 'Günlük tüketim',
       resMonthlyCost: '30 günlük tahmini maliyet',
       resYearlyCost: '365 günlük tahmini maliyet',
+      resHardwareCost: 'Armatür yatırım maliyeti (CapEx)',
       alertA: 'Senaryo A sonuçlarını hesaplamak için işaretli alanlardaki girişleri düzeltin.',
       alertB: 'Senaryo B sonuçlarını hesaplamak için işaretli alanlardaki girişleri düzeltin.',
       cmpTitle: 'Karşılaştırma (B − A)',
@@ -64,8 +73,11 @@
       cmpYearLbl: '365 günlük maliyet farkı (B − A)',
       barDliTitle: 'DLI Karşılaştırması',
       barCostTitle: '30 Günlük Tahmini Maliyet',
+      capexTitle: 'Yatırım (CapEx) ve Toplam Sahip Olma Maliyeti (TCO)',
+      capexHwLbl: 'Armatür yatırım farkı (B − A)',
+      capexTco1Lbl: '1 yıllık TCO farkı (B − A)',
+      capexTco3Lbl: '3 yıllık TCO farkı (B − A)',
       refTitle: 'Genel DLI Referans Aralıkları',
-      refBadge: 'Bilgi Amaçlı',
       ref1: 'Fide / Çelikleme',
       ref2: 'Yapraklı Yeşillikler / Otlar',
       ref3: 'Meyveli Bitkiler',
@@ -78,20 +90,23 @@
       unitDli: 'mol/m²/gün',
       unitKwh: 'kWh/gün',
       unitMonth: '/30 gün',
-      unitYear: '/yıl',
-      unitHoursShort: 'saat/gün'
+      unitYear: '/yıl'
     },
     en: {
       title: 'Grow Light Offer Comparator',
       subtitle:
         'Compare two grow light quotes by Daily Light Integral (DLI) and estimated 30-day electricity cost from given PPFD and power specs.',
       btnLoadSample: 'Load Sample Data',
+      btnSwapAB: 'Swap A ↔ B',
       btnCopyAB: 'Copy A → B',
+      btnExportCsv: 'Export CSV',
       btnShare: 'Copy Share Link',
       btnPrint: 'Print / PDF',
       btnClear: 'Clear',
       copied: 'Link copied',
       copyFailed: 'Share URL ready',
+      csvExported: 'CSV downloaded',
+      csvInvalid: 'Both scenarios must be valid to export CSV',
       themeDark: 'Dark Mode',
       themeLight: 'Light Mode',
       cardA: 'Scenario A',
@@ -107,10 +122,13 @@
       unitFixtures: '(integer)',
       lblWatts: 'AC input power per fixture (incl. driver)',
       lblTariff: 'Electricity tariff',
+      lblUnitPrice: 'Fixture unit price',
+      optionalWord: 'optional',
       resTotalKw: 'Total input power',
       resDailyKwh: 'Daily consumption',
       resMonthlyCost: '30-day estimated cost',
       resYearlyCost: '365-day estimated cost',
+      resHardwareCost: 'Hardware investment (CapEx)',
       alertA: 'Fix the highlighted inputs to calculate Scenario A results.',
       alertB: 'Fix the highlighted inputs to calculate Scenario B results.',
       cmpTitle: 'Comparison (B − A)',
@@ -123,8 +141,11 @@
       cmpYearLbl: '365-day cost diff (B − A)',
       barDliTitle: 'DLI Comparison',
       barCostTitle: '30-Day Estimated Cost',
+      capexTitle: 'Hardware Investment (CapEx) & Total Cost of Ownership (TCO)',
+      capexHwLbl: 'Hardware cost diff (B − A)',
+      capexTco1Lbl: '1-year TCO diff (B − A)',
+      capexTco3Lbl: '3-year TCO diff (B − A)',
       refTitle: 'General Reference DLI Ranges',
-      refBadge: 'Reference Only',
       ref1: 'Seedlings / Clones',
       ref2: 'Leafy Greens / Herbs',
       ref3: 'Fruiting Crops',
@@ -137,8 +158,7 @@
       unitDli: 'mol/m²/day',
       unitKwh: 'kWh/day',
       unitMonth: '/30 days',
-      unitYear: '/yr',
-      unitHoursShort: 'h/day'
+      unitYear: '/yr'
     }
   };
 
@@ -192,6 +212,18 @@
     });
   }
 
+  function showFeedback(msg) {
+    var feedbackEl = document.getElementById('share-feedback');
+    if (!feedbackEl) return;
+    feedbackEl.textContent = msg;
+    feedbackEl.classList.remove('hidden');
+    if (typeof setTimeout === 'function') {
+      setTimeout(function () {
+        feedbackEl.classList.add('hidden');
+      }, 2500);
+    }
+  }
+
   function applyTheme(theme) {
     state.theme = theme === 'dark' ? 'dark' : 'light';
     if (document.documentElement) {
@@ -217,7 +249,9 @@
       'txt-title': t.title,
       'txt-subtitle': t.subtitle,
       'btn-load-sample': t.btnLoadSample,
+      'btn-swap-ab': t.btnSwapAB,
       'btn-copy-ab': t.btnCopyAB,
+      'btn-export-csv': t.btnExportCsv,
       'btn-share': t.btnShare,
       'btn-print': t.btnPrint,
       'btn-clear': t.btnClear,
@@ -238,8 +272,11 @@
       'txt-cmp-year-lbl': t.cmpYearLbl,
       'txt-bar-dli-title': t.barDliTitle,
       'txt-bar-cost-title': t.barCostTitle,
+      'txt-capex-title': t.capexTitle,
+      'txt-capex-hw-lbl': t.capexHwLbl,
+      'txt-capex-tco1-lbl': t.capexTco1Lbl,
+      'txt-capex-tco3-lbl': t.capexTco3Lbl,
       'txt-ref-title': t.refTitle,
-      'txt-ref-badge': t.refBadge,
       'txt-ref-1': t.ref1,
       'txt-ref-2': t.ref2,
       'txt-ref-3': t.ref3,
@@ -268,6 +305,10 @@
 
       document.querySelectorAll('[data-currency-unit]').forEach(function (el) {
         el.textContent = '(' + cur.symbol + '/kWh)';
+      });
+
+      document.querySelectorAll('[data-currency-price-unit]').forEach(function (el) {
+        el.textContent = '(' + cur.symbol + ', ' + t.optionalWord + ')';
       });
     }
 
@@ -306,6 +347,9 @@
     var kwhEl = document.getElementById(scenario + '-result-dailyKwh');
     var costEl = document.getElementById(scenario + '-result-monthlyCost');
     var yearEl = document.getElementById(scenario + '-result-yearlyCost');
+    var hwRow = document.getElementById(scenario + '-row-hardware');
+    var hwEl = document.getElementById(scenario + '-result-hardwareCost');
+    var refBadge = document.getElementById('ref-badge-' + scenario);
 
     if (!evaluation.valid) {
       alertEl.classList.remove('hidden');
@@ -314,6 +358,8 @@
       kwhEl.textContent = '—';
       costEl.textContent = '—';
       if (yearEl) yearEl.textContent = '—';
+      if (hwRow) hwRow.classList.add('hidden');
+      if (refBadge) refBadge.textContent = scenario.toUpperCase() + ': —';
       return;
     }
 
@@ -327,6 +373,19 @@
     kwhEl.textContent = formatted.dailyKwh;
     costEl.textContent = formatted.monthlyCost;
     if (yearEl) yearEl.textContent = formatted.yearlyCost;
+    if (refBadge) {
+      refBadge.textContent =
+        scenario.toUpperCase() + ': ' + calc.formatNumber(evaluation.results.dli, 2, state.lang);
+    }
+
+    if (hwRow && hwEl) {
+      if (evaluation.results.hasCapex) {
+        hwRow.classList.remove('hidden');
+        hwEl.textContent = formatted.hardwareCost;
+      } else {
+        hwRow.classList.add('hidden');
+      }
+    }
   }
 
   function setBarWidth(id, value, maxVal) {
@@ -335,6 +394,52 @@
     var pct = maxVal > 0 ? Math.max(2, Math.min(100, (value / maxVal) * 100)) : 0;
     if (value === 0) pct = 0;
     el.style.width = pct.toFixed(1) + '%';
+  }
+
+  function renderCapexPanel(cmp, cur) {
+    var panel = document.getElementById('capex-panel');
+    if (!panel) return;
+
+    if (!cmp.capex || !cmp.capex.available) {
+      panel.classList.add('hidden');
+      return;
+    }
+
+    panel.classList.remove('hidden');
+    document.getElementById('cmp-hw-diff').textContent =
+      calc.formatSignedNumber(cmp.capex.hardwareDiff, 2, state.lang) + ' ' + cur.symbol;
+    document.getElementById('cmp-tco1-diff').textContent =
+      calc.formatSignedNumber(cmp.capex.tco1YearDiff, 2, state.lang) + ' ' + cur.symbol;
+    document.getElementById('cmp-tco3-diff').textContent =
+      calc.formatSignedNumber(cmp.capex.tco3YearDiff, 2, state.lang) + ' ' + cur.symbol;
+
+    var paybackEl = document.getElementById('cmp-payback-note');
+    var pb = cmp.capex.payback;
+    if (pb.applicable) {
+      var monthsStr = calc.formatNumber(pb.months, 1, state.lang);
+      paybackEl.textContent =
+        state.lang === 'en'
+          ? 'At equivalent DLI, Scenario ' +
+            pb.lowerOpexScenario +
+            ' recovers its higher upfront hardware cost in approximately ' +
+            monthsStr +
+            ' months (30-day periods) through lower electricity cost.'
+          : 'Eşdeğer DLI ile Senaryo ' +
+            pb.lowerOpexScenario +
+            ', daha yüksek ilk yatırım farkını daha düşük elektrik maliyetiyle yaklaşık ' +
+            monthsStr +
+            ' ayda (30 günlük dönem) geri öder.';
+    } else if (pb.reason === 'different_dli') {
+      paybackEl.textContent =
+        state.lang === 'en'
+          ? 'Simple payback is not shown because Scenario A and Scenario B deliver different DLI.'
+          : 'Senaryo A ve Senaryo B farklı DLI sağladığı için basit geri ödeme süresi hesaplanmaz.';
+    } else {
+      paybackEl.textContent =
+        state.lang === 'en'
+          ? 'No upfront-vs-electricity payback trade-off between Scenario A and Scenario B.'
+          : 'Senaryo A ve Senaryo B arasında ilk yatırım ile elektrik tüketimi arasında geri ödeme dengesi yok.';
+    }
   }
 
   function renderComparison(evalA, evalB) {
@@ -373,26 +478,22 @@
         calc.formatSignedNumber(cmp.yearlyCostDiff, 2, state.lang) + ' ' + cur.symbol + t.unitYear;
     }
 
-    // Bars
     var maxDli = Math.max(evalA.results.dli, evalB.results.dli);
     var maxCost = Math.max(evalA.results.monthlyCost, evalB.results.monthlyCost);
     var fmtA = calc.formatScenarioResults(evalA.results, { lang: state.lang, currency: state.currency });
     var fmtB = calc.formatScenarioResults(evalB.results, { lang: state.lang, currency: state.currency });
 
-    var barDliAVal = document.getElementById('bar-dli-a-val');
-    var barDliBVal = document.getElementById('bar-dli-b-val');
-    var barCostAVal = document.getElementById('bar-cost-a-val');
-    var barCostBVal = document.getElementById('bar-cost-b-val');
-
-    if (barDliAVal) barDliAVal.textContent = fmtA.dli;
-    if (barDliBVal) barDliBVal.textContent = fmtB.dli;
-    if (barCostAVal) barCostAVal.textContent = fmtA.monthlyCost;
-    if (barCostBVal) barCostBVal.textContent = fmtB.monthlyCost;
+    document.getElementById('bar-dli-a-val').textContent = fmtA.dli;
+    document.getElementById('bar-dli-b-val').textContent = fmtB.dli;
+    document.getElementById('bar-cost-a-val').textContent = fmtA.monthlyCost;
+    document.getElementById('bar-cost-b-val').textContent = fmtB.monthlyCost;
 
     setBarWidth('bar-dli-a', evalA.results.dli, maxDli);
     setBarWidth('bar-dli-b', evalB.results.dli, maxDli);
     setBarWidth('bar-cost-a', evalA.results.monthlyCost, maxCost);
     setBarWidth('bar-cost-b', evalB.results.monthlyCost, maxCost);
+
+    renderCapexPanel(cmp, cur);
 
     if (state.lang === 'en') {
       dliNoteEl.textContent = cmp.isDliEqual
@@ -420,11 +521,9 @@
           : 'Scenario A costs ' + calc.formatNumber(cmp.monthlyCostDiff, 2, 'en') + ' ' + cur.symbol + ' less per 30 days (different DLI).';
       }
 
-      if (yearNoteEl) {
-        yearNoteEl.textContent = cmp.isDliEqual
-          ? 'Annualized estimate (365 days) at equal DLI.'
-          : 'Annualized estimate (365 days, different DLI).';
-      }
+      yearNoteEl.textContent = cmp.isDliEqual
+        ? 'Annualized estimate (365 days) at equal DLI.'
+        : 'Annualized estimate (365 days, different DLI).';
     } else {
       dliNoteEl.textContent = cmp.isDliEqual
         ? 'A ve B aynı günlük ışık miktarını (DLI) sağlıyor.'
@@ -451,11 +550,9 @@
           : 'A senaryosunun 30 günlük tahmini maliyeti ' + calc.formatNumber(cmp.monthlyCostDiff, 2, 'tr') + ' ' + cur.symbol + ' daha düşük (DLI değerleri farklıdır).';
       }
 
-      if (yearNoteEl) {
-        yearNoteEl.textContent = cmp.isDliEqual
-          ? 'Eşdeğer DLI ile 365 günlük tahmini fark.'
-          : '365 günlük tahmini fark (DLI değerleri farklıdır).';
-      }
+      yearNoteEl.textContent = cmp.isDliEqual
+        ? 'Eşdeğer DLI ile 365 günlük tahmini fark.'
+        : '365 günlük tahmini fark (DLI değerleri farklıdır).';
     }
 
     bannerEl.classList.remove('banner-warning', 'banner-info');
@@ -547,6 +644,14 @@
     updateAll();
   }
 
+  function swapAB() {
+    var aData = readScenarioInputs('a');
+    var bData = readScenarioInputs('b');
+    setScenarioInputs('a', bData);
+    setScenarioInputs('b', aData);
+    updateAll();
+  }
+
   function copyAToB() {
     setScenarioInputs('b', readScenarioInputs('a'));
     updateAll();
@@ -556,6 +661,36 @@
     setScenarioInputs('a', {});
     setScenarioInputs('b', {});
     updateAll();
+  }
+
+  function exportCsv() {
+    var t = I18N[state.lang];
+    var evalA = calc.evaluateScenario(readScenarioInputs('a'), state.lang);
+    var evalB = calc.evaluateScenario(readScenarioInputs('b'), state.lang);
+    var csv = calc.generateComparisonCsv(evalA, evalB, {
+      lang: state.lang,
+      currency: state.currency
+    });
+
+    if (!csv) {
+      showFeedback(t.csvInvalid);
+      return;
+    }
+
+    if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL && document.createElement) {
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', 'grow-light-comparison.csv');
+      if (document.body && document.body.appendChild) {
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+      URL.revokeObjectURL(url);
+    }
+    showFeedback(t.csvExported);
   }
 
   function copyShareLink() {
@@ -576,20 +711,7 @@
       }
     }
 
-    var feedbackEl = document.getElementById('share-feedback');
     var t = I18N[state.lang];
-
-    function showFeedback(msg) {
-      if (!feedbackEl) return;
-      feedbackEl.textContent = msg;
-      feedbackEl.classList.remove('hidden');
-      if (typeof setTimeout === 'function') {
-        setTimeout(function () {
-          feedbackEl.classList.add('hidden');
-        }, 2500);
-      }
-    }
-
     if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(shareUrl).then(
         function () {
@@ -633,7 +755,9 @@
     });
 
     document.getElementById('btn-load-sample').addEventListener('click', loadSampleData);
+    document.getElementById('btn-swap-ab').addEventListener('click', swapAB);
     document.getElementById('btn-copy-ab').addEventListener('click', copyAToB);
+    document.getElementById('btn-export-csv').addEventListener('click', exportCsv);
     document.getElementById('btn-share').addEventListener('click', copyShareLink);
     document.getElementById('btn-print').addEventListener('click', function () {
       if (typeof window.print === 'function') {

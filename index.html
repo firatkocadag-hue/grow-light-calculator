@@ -3,13 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Grow Light Calculator v0.2</title>
+  <meta name="description" content="Zero-dependency grow light quote comparator: DLI, daily kWh, 30-day & 365-day electricity cost, optional CapEx/TCO, and honest DLI-difference analysis.">
+  <meta property="og:title" content="Grow Light Calculator v1.0">
+  <meta property="og:description" content="Compare two grow-light quotes by DLI, daily consumption, 30/365-day electricity cost, and optional CapEx/TCO.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6b45'/%3E%3Ccircle cx='32' cy='24' r='10' fill='%23fde047'/%3E%3Cpath d='M16 44c6-6 10-8 16-8s10 2 16 8' stroke='%23ffffff' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <title>Grow Light Calculator v1.0</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <main class="page">
     <div class="topbar">
-      <span class="version-pill">Grow Light Calculator · v0.2</span>
+      <span class="version-pill">Grow Light Calculator · v1.0.0</span>
       <div class="prefs-group">
         <div class="seg-control" role="group" aria-label="Language">
           <button type="button" class="seg-btn is-active" id="btn-lang-tr" data-lang="tr">TR</button>
@@ -36,7 +41,9 @@
       </div>
       <div class="header-actions">
         <button type="button" class="btn btn-primary" id="btn-load-sample">Örnek Verileri Yükle</button>
+        <button type="button" class="btn" id="btn-swap-ab">A ↔ B Değiştir</button>
         <button type="button" class="btn" id="btn-copy-ab">A → B Kopyala</button>
+        <button type="button" class="btn" id="btn-export-csv">CSV İndir</button>
         <button type="button" class="btn" id="btn-share">Bağlantıyı Kopyala</button>
         <button type="button" class="btn" id="btn-print">Yazdır / PDF</button>
         <button type="button" class="btn" id="btn-clear">Temizle</button>
@@ -82,6 +89,12 @@
             <input id="a-tariff" name="tariff" type="text" inputmode="decimal" autocomplete="off" placeholder="52">
             <span class="field-error" id="a-tariff-error" aria-live="polite"></span>
           </div>
+
+          <div class="field">
+            <label for="a-unitPrice"><span data-i18n="lblUnitPrice">Armatür birim fiyatı</span> <span class="field-unit" data-currency-price-unit>(₸, opsiyonel)</span></label>
+            <input id="a-unitPrice" name="unitPrice" type="text" inputmode="decimal" autocomplete="off" placeholder="—">
+            <span class="field-error" id="a-unitPrice-error" aria-live="polite"></span>
+          </div>
         </form>
 
         <div class="scenario-alert hidden" id="a-alert" role="alert">
@@ -110,6 +123,10 @@
             <div class="result-row is-subtle">
               <dt data-i18n="resYearlyCost">365 günlük tahmini maliyet</dt>
               <dd id="a-result-yearlyCost">—</dd>
+            </div>
+            <div class="result-row is-subtle hidden" id="a-row-hardware">
+              <dt data-i18n="resHardwareCost">Armatür yatırım maliyeti (CapEx)</dt>
+              <dd id="a-result-hardwareCost">—</dd>
             </div>
           </dl>
         </div>
@@ -152,6 +169,12 @@
             <input id="b-tariff" name="tariff" type="text" inputmode="decimal" autocomplete="off" placeholder="52">
             <span class="field-error" id="b-tariff-error" aria-live="polite"></span>
           </div>
+
+          <div class="field">
+            <label for="b-unitPrice"><span data-i18n="lblUnitPrice">Armatür birim fiyatı</span> <span class="field-unit" data-currency-price-unit>(₸, opsiyonel)</span></label>
+            <input id="b-unitPrice" name="unitPrice" type="text" inputmode="decimal" autocomplete="off" placeholder="—">
+            <span class="field-error" id="b-unitPrice-error" aria-live="polite"></span>
+          </div>
         </form>
 
         <div class="scenario-alert hidden" id="b-alert" role="alert">
@@ -180,6 +203,10 @@
             <div class="result-row is-subtle">
               <dt data-i18n="resYearlyCost">365 günlük tahmini maliyet</dt>
               <dd id="b-result-yearlyCost">—</dd>
+            </div>
+            <div class="result-row is-subtle hidden" id="b-row-hardware">
+              <dt data-i18n="resHardwareCost">Armatür yatırım maliyeti (CapEx)</dt>
+              <dd id="b-result-hardwareCost">—</dd>
             </div>
           </dl>
         </div>
@@ -261,6 +288,25 @@
           </div>
         </div>
 
+        <div class="capex-panel hidden" id="capex-panel">
+          <h3 class="capex-title" id="txt-capex-title">Yatırım (CapEx) ve Toplam Sahip Olma Maliyeti (TCO)</h3>
+          <div class="capex-grid">
+            <div class="metric-tile">
+              <div class="metric-label" id="txt-capex-hw-lbl">Armatür yatırım farkı (B − A)</div>
+              <div class="metric-value" id="cmp-hw-diff">—</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-label" id="txt-capex-tco1-lbl">1 yıllık TCO farkı (B − A)</div>
+              <div class="metric-value" id="cmp-tco1-diff">—</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-label" id="txt-capex-tco3-lbl">3 yıllık TCO farkı (B − A)</div>
+              <div class="metric-value" id="cmp-tco3-diff">—</div>
+            </div>
+          </div>
+          <div class="capex-note" id="cmp-payback-note"></div>
+        </div>
+
         <div id="cmp-dli-banner" class="banner banner-info" role="status"></div>
       </div>
     </section>
@@ -268,7 +314,10 @@
     <section class="card reference-card" aria-label="Genel DLI Referans Aralıkları">
       <div class="card-header">
         <h2 class="card-title" id="txt-ref-title">Genel DLI Referans Aralıkları</h2>
-        <span class="badge" id="txt-ref-badge">Bilgi Amaçlı</span>
+        <div class="ref-header-badges">
+          <span class="badge" id="ref-badge-a">A: —</span>
+          <span class="badge badge-b" id="ref-badge-b">B: —</span>
+        </div>
       </div>
       <div class="ref-grid">
         <div class="ref-item">

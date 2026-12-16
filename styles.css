@@ -604,6 +604,48 @@ body {
   color: var(--text-muted);
 }
 
+.capex-panel {
+  margin-top: 14px;
+  margin-bottom: 14px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.capex-title {
+  margin: 0 0 10px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.capex-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .capex-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.capex-note {
+  margin-top: 10px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.ref-header-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .footer-note {
   padding: 14px 16px;
   border-radius: 10px;
@@ -644,7 +686,49 @@ body {
   }
 
   .card,
-  .footer-note {
+  .capex-panel {
+  margin-top: 14px;
+  margin-bottom: 14px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.capex-title {
+  margin: 0 0 10px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.capex-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .capex-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.capex-note {
+  margin-top: 10px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.ref-header-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.footer-note {
     box-shadow: none;
     border-color: #cccccc;
     break-inside: avoid;

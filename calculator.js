@@ -40,26 +40,37 @@
 
   var FIELD_CONFIG = {
     ppfd: {
+      required: true,
       integerOnly: false,
       min: 0,
       max: null
     },
     hours: {
+      required: true,
       integerOnly: false,
       min: 0,
       max: 24
     },
     fixtureCount: {
+      required: true,
       integerOnly: true,
       min: 0,
       max: null
     },
     wattsPerFixture: {
+      required: true,
       integerOnly: false,
       min: 0,
       max: null
     },
     tariff: {
+      required: true,
+      integerOnly: false,
+      min: 0,
+      max: null
+    },
+    unitPrice: {
+      required: false,
       integerOnly: false,
       min: 0,
       max: null
@@ -83,13 +94,20 @@
   function parseNumericInput(rawValue, options, lang) {
     var opts = options || {};
     var msgs = ERROR_MESSAGES[getLang(lang)];
+    var isRequired = opts.required !== false;
 
     if (rawValue === null || rawValue === undefined) {
+      if (!isRequired) {
+        return { valid: true, value: null, errorCode: null, error: null };
+      }
       return { valid: false, value: null, errorCode: 'empty', error: msgs.empty };
     }
 
     var text = String(rawValue).trim();
     if (text === '') {
+      if (!isRequired) {
+        return { valid: true, value: null, errorCode: null, error: null };
+      }
       return { valid: false, value: null, errorCode: 'empty', error: msgs.empty };
     }
 
@@ -155,12 +173,21 @@
     var monthlyCost = dailyKwh * DAYS_PER_MONTH * inputs.tariff;
     var yearlyCost = dailyKwh * DAYS_PER_YEAR * inputs.tariff;
 
+    var hasCapex = typeof inputs.unitPrice === 'number' && Number.isFinite(inputs.unitPrice);
+    var hardwareCost = hasCapex ? inputs.fixtureCount * inputs.unitPrice : null;
+    var tco1Year = hasCapex ? hardwareCost + yearlyCost : null;
+    var tco3Year = hasCapex ? hardwareCost + yearlyCost * 3 : null;
+
     return {
       dli: dli,
       totalKw: totalKw,
       dailyKwh: dailyKwh,
       monthlyCost: monthlyCost,
-      yearlyCost: yearlyCost
+      yearlyCost: yearlyCost,
+      hasCapex: hasCapex,
+      hardwareCost: hardwareCost,
+      tco1Year: tco1Year,
+      tco3Year: tco3Year
     };
   }
 
@@ -230,6 +257,45 @@
     };
   }
 
+  function calculateCapexComparison(resultA, resultB, isDliEqual) {
+    if (!resultA.hasCapex || !resultB.hasCapex) {
+      return { available: false };
+    }
+
+    var hardwareDiff = resultB.hardwareCost - resultA.hardwareCost;
+    var tco1YearDiff = resultB.tco1Year - resultA.tco1Year;
+    var tco3YearDiff = resultB.tco3Year - resultA.tco3Year;
+    var monthlyCostDiff = resultB.monthlyCost - resultA.monthlyCost;
+
+    var payback = { applicable: false, reason: 'no_tradeoff', months: null, lowerOpexScenario: null };
+
+    if (!isDliEqual) {
+      payback = { applicable: false, reason: 'different_dli', months: null, lowerOpexScenario: null };
+    } else if (hardwareDiff > DLI_EPSILON && monthlyCostDiff < -DLI_EPSILON) {
+      payback = {
+        applicable: true,
+        reason: null,
+        months: hardwareDiff / Math.abs(monthlyCostDiff),
+        lowerOpexScenario: 'B'
+      };
+    } else if (hardwareDiff < -DLI_EPSILON && monthlyCostDiff > DLI_EPSILON) {
+      payback = {
+        applicable: true,
+        reason: null,
+        months: Math.abs(hardwareDiff) / monthlyCostDiff,
+        lowerOpexScenario: 'A'
+      };
+    }
+
+    return {
+      available: true,
+      hardwareDiff: hardwareDiff,
+      tco1YearDiff: tco1YearDiff,
+      tco3YearDiff: tco3YearDiff,
+      payback: payback
+    };
+  }
+
   function compareScenarios(resultA, resultB, evalA, evalB) {
     var dliDiff = resultB.dli - resultA.dli;
     var dailyKwhDiff = resultB.dailyKwh - resultA.dailyKwh;
@@ -244,7 +310,8 @@
       yearlyCostDiff: yearlyCostDiff,
       isDliEqual: isDliEqual,
       equivalentDliProjection:
-        evalA && evalB ? calculateEquivalentDliProjection(evalA, evalB) : null
+        evalA && evalB ? calculateEquivalentDliProjection(evalA, evalB) : null,
+      capex: calculateCapexComparison(resultA, resultB, isDliEqual)
     };
   }
 
@@ -288,8 +355,79 @@
       totalKw: formatNumber(results.totalKw, 3, lang) + ' kW',
       dailyKwh: formatNumber(results.dailyKwh, 2, lang) + ' ' + unitKwh,
       monthlyCost: formatNumber(results.monthlyCost, 2, lang) + ' ' + currency.symbol + unitMonth,
-      yearlyCost: formatNumber(results.yearlyCost, 2, lang) + ' ' + currency.symbol + unitYear
+      yearlyCost: formatNumber(results.yearlyCost, 2, lang) + ' ' + currency.symbol + unitYear,
+      hardwareCost: results.hasCapex
+        ? formatNumber(results.hardwareCost, 2, lang) + ' ' + currency.symbol
+        : '—',
+      tco1Year: results.hasCapex
+        ? formatNumber(results.tco1Year, 2, lang) + ' ' + currency.symbol
+        : '—',
+      tco3Year: results.hasCapex
+        ? formatNumber(results.tco3Year, 2, lang) + ' ' + currency.symbol
+        : '—'
     };
+  }
+
+  function csvEscape(cell) {
+    var str = cell === null || cell === undefined ? '' : String(cell);
+    if (/[",\r\n]/.test(str)) {
+      return '"' + str.replace(/"/g, '""') + '"';
+    }
+    return str;
+  }
+
+  function generateComparisonCsv(evalA, evalB, options) {
+    if (!evalA || !evalB || !evalA.valid || !evalB.valid) {
+      return null;
+    }
+
+    var opts = options || {};
+    var lang = getLang(opts.lang);
+    var cur = getCurrency(opts.currency);
+    var cmp = compareScenarios(evalA.results, evalB.results, evalA, evalB);
+
+    var rows = [];
+    if (lang === 'en') {
+      rows.push(['Metric', 'Unit', 'Scenario A', 'Scenario B', 'Difference (B - A)']);
+      rows.push(['Average PPFD', 'umol/m2/s', evalA.inputs.ppfd, evalB.inputs.ppfd, evalB.inputs.ppfd - evalA.inputs.ppfd]);
+      rows.push(['Daily photoperiod', 'h/day', evalA.inputs.hours, evalB.inputs.hours, evalB.inputs.hours - evalA.inputs.hours]);
+      rows.push(['Fixture count', 'units', evalA.inputs.fixtureCount, evalB.inputs.fixtureCount, evalB.inputs.fixtureCount - evalA.inputs.fixtureCount]);
+      rows.push(['AC input power per fixture', 'W', evalA.inputs.wattsPerFixture, evalB.inputs.wattsPerFixture, evalB.inputs.wattsPerFixture - evalA.inputs.wattsPerFixture]);
+      rows.push(['Electricity tariff', cur.code + '/kWh', evalA.inputs.tariff, evalB.inputs.tariff, evalB.inputs.tariff - evalA.inputs.tariff]);
+      rows.push(['DLI', 'mol/m2/day', evalA.results.dli, evalB.results.dli, cmp.dliDiff]);
+      rows.push(['Total input power', 'kW', evalA.results.totalKw, evalB.results.totalKw, evalB.results.totalKw - evalA.results.totalKw]);
+      rows.push(['Daily electricity consumption', 'kWh/day', evalA.results.dailyKwh, evalB.results.dailyKwh, cmp.dailyKwhDiff]);
+      rows.push(['30-day estimated electricity cost', cur.code, evalA.results.monthlyCost, evalB.results.monthlyCost, cmp.monthlyCostDiff]);
+      rows.push(['365-day estimated electricity cost', cur.code, evalA.results.yearlyCost, evalB.results.yearlyCost, cmp.yearlyCostDiff]);
+      if (cmp.capex.available) {
+        rows.push(['Hardware cost (CapEx)', cur.code, evalA.results.hardwareCost, evalB.results.hardwareCost, cmp.capex.hardwareDiff]);
+        rows.push(['1-year TCO (Hardware + Electricity)', cur.code, evalA.results.tco1Year, evalB.results.tco1Year, cmp.capex.tco1YearDiff]);
+        rows.push(['3-year TCO (Hardware + Electricity)', cur.code, evalA.results.tco3Year, evalB.results.tco3Year, cmp.capex.tco3YearDiff]);
+      }
+      rows.push(['DLI Equivalent?', '', cmp.isDliEqual ? 'Yes' : 'No (do not treat lower cost as equivalent-light savings)', '', '']);
+    } else {
+      rows.push(['Metrik', 'Birim', 'Senaryo A', 'Senaryo B', 'Fark (B - A)']);
+      rows.push(['Ortalama PPFD', 'umol/m2/s', evalA.inputs.ppfd, evalB.inputs.ppfd, evalB.inputs.ppfd - evalA.inputs.ppfd]);
+      rows.push(['Gunluk isik suresi', 'saat/gun', evalA.inputs.hours, evalB.inputs.hours, evalB.inputs.hours - evalA.inputs.hours]);
+      rows.push(['Armatur adedi', 'adet', evalA.inputs.fixtureCount, evalB.inputs.fixtureCount, evalB.inputs.fixtureCount - evalA.inputs.fixtureCount]);
+      rows.push(['Armatur basina AC guc', 'W', evalA.inputs.wattsPerFixture, evalB.inputs.wattsPerFixture, evalB.inputs.wattsPerFixture - evalA.inputs.wattsPerFixture]);
+      rows.push(['Elektrik tarifesi', cur.code + '/kWh', evalA.inputs.tariff, evalB.inputs.tariff, evalB.inputs.tariff - evalA.inputs.tariff]);
+      rows.push(['DLI', 'mol/m2/gun', evalA.results.dli, evalB.results.dli, cmp.dliDiff]);
+      rows.push(['Toplam giris gucu', 'kW', evalA.results.totalKw, evalB.results.totalKw, evalB.results.totalKw - evalA.results.totalKw]);
+      rows.push(['Gunluk elektrik tuketimi', 'kWh/gun', evalA.results.dailyKwh, evalB.results.dailyKwh, cmp.dailyKwhDiff]);
+      rows.push(['30 gunluk tahmini elektrik maliyeti', cur.code, evalA.results.monthlyCost, evalB.results.monthlyCost, cmp.monthlyCostDiff]);
+      rows.push(['365 gunluk tahmini elektrik maliyeti', cur.code, evalA.results.yearlyCost, evalB.results.yearlyCost, cmp.yearlyCostDiff]);
+      if (cmp.capex.available) {
+        rows.push(['Armatur yatirim maliyeti (CapEx)', cur.code, evalA.results.hardwareCost, evalB.results.hardwareCost, cmp.capex.hardwareDiff]);
+        rows.push(['1 yillik toplam maliyet (TCO)', cur.code, evalA.results.tco1Year, evalB.results.tco1Year, cmp.capex.tco1YearDiff]);
+        rows.push(['3 yillik toplam maliyet (TCO)', cur.code, evalA.results.tco3Year, evalB.results.tco3Year, cmp.capex.tco3YearDiff]);
+      }
+      rows.push(['DLI Esdeger mi?', '', cmp.isDliEqual ? 'Evet' : 'Hayir (dusuk maliyet esdeger aydinlatmada tasarruf degildir)', '', '']);
+    }
+
+    return '\uFEFF' + rows.map(function (r) {
+      return r.map(csvEscape).join(',');
+    }).join('\r\n');
   }
 
   function serializeStateToQuery(state) {
@@ -349,10 +487,12 @@
     calculateScenario: calculateScenario,
     evaluateScenario: evaluateScenario,
     calculateEquivalentDliProjection: calculateEquivalentDliProjection,
+    calculateCapexComparison: calculateCapexComparison,
     compareScenarios: compareScenarios,
     formatNumber: formatNumber,
     formatSignedNumber: formatSignedNumber,
     formatScenarioResults: formatScenarioResults,
+    generateComparisonCsv: generateComparisonCsv,
     serializeStateToQuery: serializeStateToQuery,
     parseStateFromQuery: parseStateFromQuery
   };
