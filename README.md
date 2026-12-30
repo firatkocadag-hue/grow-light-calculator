@@ -4,6 +4,76 @@
 [![Release](https://img.shields.io/badge/release-v1.0.0-brightgreen.svg)](https://github.com/firatkocadag-hue/grow-light-calculator/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
+[English](#english) · [Türkçe](#türkçe)
+
+## English
+
+**Grow Light Calculator** is a free, open-source, offline-first browser tool for comparing two horticultural lighting proposals. It helps growers, facility operators, and equipment buyers compare the daily light received by crops with estimated electricity costs and optional equipment investment.
+
+[**Open the live calculator**](https://firatkocadag-hue.github.io/grow-light-calculator/) · [Download a release](https://github.com/firatkocadag-hue/grow-light-calculator/releases) · [Contribute](CONTRIBUTING.md)
+
+### What it calculates
+
+- Daily Light Integral (DLI), total AC input power, daily kWh, and estimated electricity cost over 30 and 365 days.
+- Optional lighting hardware purchase cost (CapEx), estimated one- and three-year total cost of ownership (TCO), and simple payback **only when DLI is equivalent**.
+- A reference operating duration to match the DLI of scenario A in scenario B, with a warning if more than 24 hours per day would be required.
+- CSV export, shareable comparison URLs, print/PDF view, Turkish and English interfaces, and a choice of four currencies.
+
+### Quick start
+
+1. Open the live demo or download the repository and open `index.html` locally. No installation or package dependencies are required.
+2. For each proposal, enter average canopy PPFD (µmol/m²/s), lighting hours per day, fixture count, **driver-inclusive AC input watts per fixture**, and the electricity tariff per kWh.
+3. Optionally enter the fixture unit purchase price, using the same currency for both proposals. Compare the DLI values before interpreting costs.
+4. Export the comparison as CSV or print it to PDF. Shareable URLs contain the entered comparison inputs: do not share confidential quotes or facility details.
+
+### Worked examples (synthetic inputs)
+
+**Example 1: two layouts at equal daily light**
+
+| Input or output | Scenario A | Scenario B |
+|---|---:|---:|
+| Average canopy PPFD (hypothetical), µmol/m²/s | 200 | 200 |
+| Lighting duration, h/day | 16 | 16 |
+| Fixtures | 55 | 44 |
+| AC input per fixture, W | 25 | 25 |
+| Electricity tariff, KZT/kWh | 52 | 52 |
+| DLI, mol/m²/day | 11.52 | 11.52 |
+| AC input power, kW | 1.375 | 1.100 |
+| Daily electricity, kWh | 22.0 | 17.6 |
+| 30-day cost, KZT | 34,320 | 27,456 |
+
+The modeled 30-day difference is **6,864 KZT**, conditional on both scenarios actually delivering the stated average PPFD. These are fabricated inputs for demonstration, not measured performance or a supplier recommendation.
+
+**Example 2: unequal daily light.** If scenario B instead delivers 170 µmol/m²/s for 16 hours, its DLI is 9.792 mol/m²/day. To reach scenario A's 11.52 mol/m²/day, B would need about 18.82 hours per day at that PPFD. Compare costs at equivalent DLI rather than claiming savings from a lower light dose.
+
+### Calculation methodology
+
+| Quantity | Formula |
+|---|---|
+| DLI (mol/m²/day) | PPFD × lighting hours × 3,600 / 1,000,000 |
+| AC input (kW) | Fixture count × AC input W per fixture / 1,000 |
+| Electricity (kWh/day) | Total AC input kW × lighting hours |
+| Estimated 30-/365-day cost | Daily kWh × days × electricity tariff |
+| Lighting CapEx | Fixture count × unit purchase price |
+| Estimated 1-/3-year TCO | Lighting CapEx + annual electricity estimate × years |
+| Equivalent DLI duration in B (h/day) | DLI A × 1,000,000 / (PPFD B × 3,600) |
+
+Intermediate calculations are unrounded; only displayed values are rounded. These are lighting-only estimates, not a complete facility budget or an electrical design. Actual costs depend on measured AC draw, dimming, tariff structure, taxes, and operating conditions. PPFD must be supplied or measured at the canopy; it is not inferred from watts. Comparable average PPFD does not by itself establish comparable light uniformity.
+
+### Development and contributions
+
+The project contains plain HTML, CSS and JavaScript. Open `index.html` in a browser to run it; use Node.js 18+ to run the unit and DOM integration checks:
+
+```bash
+node tests.js
+```
+
+Contributions that improve calculation accuracy, documentation, accessibility, usability, or relevant tests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before submitting a change. Please use synthetic sample data only. See [CHANGELOG.md](CHANGELOG.md) for release history.
+
+Licensed under [MIT](LICENSE).
+
+## Türkçe
+
 İki yetiştirme aydınlatması teklifini (Senaryo A ve Senaryo B), verilen ortalama PPFD ve elektrik bilgileriyle günlük ışık miktarı (**DLI**), günlük elektrik tüketimi, **30 / 365 günlük tahmini elektrik maliyeti** ve opsiyonel **yatırım (CapEx) / 1–3 yıllık TCO** açısından karşılaştıran, sıfır bağımlılıklı açık kaynak web aracıdır.
 
 > **English summary:** A zero-dependency, offline-first web tool for comparing two grow-light quotes by Daily Light Integral (DLI), estimated 30-day / 365-day electricity cost, and optional CapEx / 1–3 year TCO with honest payback analysis. Never estimates PPFD from wattage, and explicitly warns when DLI values differ.
